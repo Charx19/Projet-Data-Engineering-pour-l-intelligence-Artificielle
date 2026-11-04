@@ -23,11 +23,11 @@ Dernière mise à jour : 04/11/2026
 | Démarrer RustFS + console accessible | Samuel | ✅ |
 | Q1. Télécharger un parquet dans `data/raw/nyc_raw` (à la main, sept. 2026) | Samuel | ✅ |
 | Q2. Uploader le parquet dans `taxi-datalake/nyc_raw/` (à la main, via la console) | Samuel | ✅ |
-| Q1-Q2 automatisés en Scala (`exo1_data_retrieval`) | | ⬜ |
-| Q3. Téléchargement direct site NYC → RustFS en Scala | | ⬜ |
+| Q1-Q2 automatisés en Scala (`exo1_data_retrieval`) | Charles| 🟡 |
+| Q3. Téléchargement direct site NYC → RustFS en Scala | Charles| 🟡|
 | Étendre la collecte à la période demandée | | ⬜ |
 | Tests unitaires | | ⬜ |
-
+| Connexion Spark -> RustFS (test écriture/lecture) | Charles | ✅ |
 ## Exercice 2 — Nettoyage et ingestion multi-branche (Spark/Scala)
 
 | Tâche | Qui | Statut |
