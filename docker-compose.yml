@@ -19,6 +19,27 @@ services:
     networks:
         - spark-net
 
+  # Crée le bucket taxi-datalake au démarrage puis s'arrête (plus besoin de le créer à la main)
+  rustfs-init:
+    image: amazon/aws-cli:latest
+    container_name: rustfs-init
+    depends_on:
+      - rustfs
+    environment:
+      - AWS_ACCESS_KEY_ID=rustfsadmin
+      - AWS_SECRET_ACCESS_KEY=rustfsadmin
+      - AWS_DEFAULT_REGION=us-east-1
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        until aws --endpoint-url http://rustfs:9000 s3 ls >/dev/null 2>&1; do
+          echo "En attente de RustFS..."; sleep 2;
+        done
+        aws --endpoint-url http://rustfs:9000 s3 mb s3://taxi-datalake || true
+        aws --endpoint-url http://rustfs:9000 s3 ls
+    networks:
+      - spark-net
+
   spark-master:
     image: apache/spark:4.2.0
     container_name: spark-master

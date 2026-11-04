@@ -3,3 +3,9 @@
 .DS_Store
 target/
 .idea/
+*.part
+.bsp/
+project/target/
+project/project/
+**/project/target/
+**/project/project/
