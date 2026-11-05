@@ -12,6 +12,13 @@ object Main {
   val Bucket = "taxi-datalake"
   val Prefix = "nyc_raw"
 
+  /** Vérifie que le mois est au format AAAA-MM (mois de 01 à 12), sinon lève une erreur */
+  def validerMois(mois: String): String = {
+    val format = """\d{4}-(0[1-9]|1[0-2])""".r   // expression régulière
+    if (format.matches(mois)) mois
+    else throw new IllegalArgumentException(s"Mois invalide : '$mois' (format attendu AAAA-MM, ex. 2026-09)")
+  }
+
   /** Chemin du fichier dans RustFS, ex. s3a://taxi-datalake/nyc_raw/yellow_tripdata_2026-09.parquet */
   def cheminLac(mois: String): String = s"s3a://$Bucket/$Prefix/${nomFichier(mois)}"
 
@@ -57,8 +64,10 @@ object Main {
       .config("spark.hadoop.fs.s3a.path.style.access", "true")
       .config("spark.hadoop.fs.s3a.connection.ssl.enabled", "false")
       .config("spark.hadoop.fs.s3a.attempts.maximum", "1")
-      .config("spark.hadoop.fs.s3a.connection.establish.timeout", "6000")
+      .config("spark.hadoop.fs.s3a.connection.establish.timeout", "15000")
       .config("spark.hadoop.fs.s3a.connection.timeout", "5000")
+      .config("spark.driver.host", "127.0.0.1")         // adresse que les executors utilisent pour joindre le driver
+      .config("spark.driver.bindAddress", "127.0.0.1")  // adresse sur laquelle le driver écoute
       .getOrCreate()
     spark.sparkContext.setLogLevel("WARN")
     spark
@@ -66,9 +75,8 @@ object Main {
 
   def main(args: Array[String]): Unit = {
     // Usage : <mode> <mois>   mode = "local" (Q1+Q2) ou "direct" (Q3)
+    val mois = validerMois(if (args.length > 1) args(1) else "2026-09")
     val mode = if (args.length > 0) args(0) else "direct"
-    val mois = if (args.length > 1) args(1) else "2026-09"
-
     val spark = creerSpark()
     try {
       val dest = mode match {
