@@ -65,13 +65,21 @@ object Main {
   }
 
   def main(args: Array[String]): Unit = {
-    val mois = if (args.nonEmpty) args(0) else "2026-09"
-
-    val local = telechargerLocal(mois)          // Q1
+    // Usage : <mode> <mois>   mode = "local" (Q1+Q2) ou "direct" (Q3)
+    val mode = if (args.length > 0) args(0) else "direct"
+    val mois = if (args.length > 1) args(1) else "2026-09"
 
     val spark = creerSpark()
     try {
-      val dest = envoyerVersRustfs(spark, local, mois)   // Q2
+      val dest = mode match {
+        case "local" =>
+          val local = telechargerLocal(mois)          // Q1
+          envoyerVersRustfs(spark, local, mois)       // Q2
+        case "direct" =>
+          telechargerDirect(spark, mois)              // Q3
+        case autre =>
+          throw new IllegalArgumentException(s"Mode inconnu : $autre (attendu : local ou direct)")
+      }
 
       // Vérification : on relit le fichier depuis RustFS avec Spark
       val nb = spark.read.parquet(dest.toString).count()
@@ -93,4 +101,24 @@ object Main {
       println(f"[Q2] OK : ${fs.getFileStatus(dest).getLen / 1e6}%.1f Mo dans RustFS")
       dest
     }
+  /** Q3 : streaming direct site NYC -> RustFS, sans fichier intermédiaire sur le disque */
+  def telechargerDirect(spark: SparkSession, mois: String): HPath = {
+    val dest = new HPath(cheminLac(mois))
+    val fs = dest.getFileSystem(spark.sparkContext.hadoopConfiguration)
+
+    val url = urlSource(mois)
+    println(s"[Q3] Streaming de $url vers $dest ...")
+
+    val in  = URI.create(url).toURL.openStream()   // flux d'entrée : le site NYC
+    val out = fs.create(dest, true)                // flux de sortie : un fichier dans RustFS (true = écraser)
+    try {
+      in.transferTo(out)                           // copie le flux d'entrée dans le flux de sortie, morceau par morceau
+    } finally {
+      in.close()
+      out.close()                                  // c'est à la fermeture que l'envoi vers RustFS se termine
+    }
+
+    println(f"[Q3] OK : ${fs.getFileStatus(dest).getLen / 1e6}%.1f Mo dans RustFS")
+    dest
+  }
 }
