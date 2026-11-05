@@ -1,5 +1,5 @@
 import org.apache.spark.sql.SparkSession
-
+import org.apache.hadoop.fs.{Path => HPath}
 import java.net.URI
 import java.nio.file.{Files, Path, Paths, StandardCopyOption}
 
@@ -9,6 +9,11 @@ object Main {
   val BaseUrl = "https://d37ci6vzurychx.cloudfront.net/trip-data"
   // Dossier local : ".." car le programme tourne depuis exo1_data_retrieval/
   val RawDir = "../data/raw/nyc_raw"
+  val Bucket = "taxi-datalake"
+  val Prefix = "nyc_raw"
+
+  /** Chemin du fichier dans RustFS, ex. s3a://taxi-datalake/nyc_raw/yellow_tripdata_2026-09.parquet */
+  def cheminLac(mois: String): String = s"s3a://$Bucket/$Prefix/${nomFichier(mois)}"
 
   /** Nom du fichier pour un mois donné, ex. "2026-09" -> yellow_tripdata_2026-09.parquet */
   def nomFichier(mois: String): String = s"yellow_tripdata_$mois.parquet"
@@ -46,23 +51,46 @@ object Main {
     val spark = SparkSession.builder()
       .appName("Exo1-Collecte")
       .master("local[*]")
-      .config("fs.s3a.access.key", "rustfsadmin")
-      .config("fs.s3a.secret.key", "rustfsadmin")
-      .config("fs.s3a.endpoint", "http://localhost:9000/")
-      .config("fs.s3a.path.style.access", "true")
-      .config("fs.s3a.connection.ssl.enabled", "false")
-      .config("fs.s3a.attempts.maximum", "1")
-      .config("fs.s3a.connection.establish.timeout", "6000")
-      .config("fs.s3a.connection.timeout", "5000")
+      .config("spark.hadoop.fs.s3a.access.key", "rustfsadmin")
+      .config("spark.hadoop.fs.s3a.secret.key", "rustfsadmin")
+      .config("spark.hadoop.fs.s3a.endpoint", "http://localhost:9000/")
+      .config("spark.hadoop.fs.s3a.path.style.access", "true")
+      .config("spark.hadoop.fs.s3a.connection.ssl.enabled", "false")
+      .config("spark.hadoop.fs.s3a.attempts.maximum", "1")
+      .config("spark.hadoop.fs.s3a.connection.establish.timeout", "6000")
+      .config("spark.hadoop.fs.s3a.connection.timeout", "5000")
       .getOrCreate()
     spark.sparkContext.setLogLevel("WARN")
     spark
   }
 
   def main(args: Array[String]): Unit = {
-    // Le mois peut être passé en argument, sinon septembre 2026 par défaut
     val mois = if (args.nonEmpty) args(0) else "2026-09"
 
-    telechargerLocal(mois)
+    val local = telechargerLocal(mois)          // Q1
+
+    val spark = creerSpark()
+    try {
+      val dest = envoyerVersRustfs(spark, local, mois)   // Q2
+
+      // Vérification : on relit le fichier depuis RustFS avec Spark
+      val nb = spark.read.parquet(dest.toString).count()
+      println(s"[Vérif] $nb courses lues depuis $dest")
+    } finally {
+      spark.stop()
+    }
   }
+    /** Q2 : copie le fichier local vers RustFS (fichier identique, pas de réécriture Spark) */
+    def envoyerVersRustfs(spark: SparkSession, local: Path, mois: String): HPath = {
+      val dest = new HPath(cheminLac(mois))
+      // Le "système de fichiers" S3A, configuré avec les spark.hadoop.fs.s3a.* de la session
+      val fs = dest.getFileSystem(spark.sparkContext.hadoopConfiguration)
+
+      println(s"[Q2] Envoi de $local vers $dest ...")
+      // copyFromLocalFile(supprimerSource, ecraser, source, destination)
+      fs.copyFromLocalFile(false, true, new HPath(local.toUri), dest)
+
+      println(f"[Q2] OK : ${fs.getFileStatus(dest).getLen / 1e6}%.1f Mo dans RustFS")
+      dest
+    }
 }
