@@ -5,7 +5,7 @@ Rendu = Pull Request vers `main` + rapport et code zippé sur Teams.
 
 Légende : ✅ fait · 🟡 en cours · ⬜ à faire
 
-Dernière mise à jour : 04/11/2026
+Dernière mise à jour : 09/11/2026
 
 ## Branches
 
@@ -33,7 +33,9 @@ Dernière mise à jour : 04/11/2026
 | Tâche | Qui | Statut |
 |---|---|---|
 | Ajouter PostgreSQL au `docker-compose.yml` | | ⬜ |
-| Branche 1 : validation selon le contrat NYC → parquet propre dans RustFS | | ⬜ |
+| Relire le Parquet brut de septembre 2026 depuis RustFS et examiner son contenu | Samuel | 🟡 |
+| Valider les données selon le dictionnaire NYC et documenter les règles retenues | Samuel | ⬜ |
+| Écrire le Parquet nettoyé dans RustFS et vérifier sa relecture | Samuel | ⬜ |
 | Branche 2 : transformations → ingestion PostgreSQL (après l'exo 3) | | ⬜ |
 | Tests unitaires | | ⬜ |
 
