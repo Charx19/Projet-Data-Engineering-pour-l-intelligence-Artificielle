@@ -33,9 +33,9 @@ Dernière mise à jour : 09/11/2026
 | Tâche | Qui | Statut |
 |---|---|---|
 | Ajouter PostgreSQL au `docker-compose.yml` | | ⬜ |
-| Relire le Parquet brut de septembre 2026 depuis RustFS et examiner son contenu | Samuel | 🟡 |
-| Valider les données selon le dictionnaire NYC et documenter les règles retenues | Samuel | ⬜ |
-| Écrire le Parquet nettoyé dans RustFS et vérifier sa relecture | Samuel | ⬜ |
+| Relire le Parquet brut de septembre 2026 depuis RustFS et examiner son contenu | Samuel | ✅ |
+| Valider les données selon le dictionnaire NYC et documenter les règles retenues | Samuel | ✅ |
+| Écrire le Parquet nettoyé dans RustFS et vérifier sa relecture | Samuel | ✅ |
 | Branche 2 : transformations → ingestion PostgreSQL (après l'exo 3) | | ⬜ |
 | Tests unitaires | | ⬜ |
 
@@ -81,3 +81,7 @@ Dernière mise à jour : 09/11/2026
 | Remplir le template de PR (membres, tests, limites) | | ⬜ |
 | PR finale vers `main` | | ⬜ |
 | Dépôt du zip + rapport sur Teams | | ⬜ |
+
+### Branche RustFS de septembre 2026
+
+[Résultats des contrôles et chemin du Parquet](bilan_rustfs_2026-09.md)
