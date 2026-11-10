@@ -13,3 +13,12 @@ libraryDependencies += "org.apache.spark" %% "spark-core" % "4.2.0"
 libraryDependencies += "org.apache.spark" %% "spark-sql" % "4.2.0"
 // Source: https://mvnrepository.com/artifact/org.apache.spark/spark-hadoop-cloud
 libraryDependencies += "org.apache.spark" %% "spark-hadoop-cloud" % "4.2.0"
+
+libraryDependencies += "org.postgresql" % "postgresql" % "42.7.14"
+libraryDependencies += "org.scalatest" %% "scalatest" % "3.2.19" % Test
+
+Test / fork := true
+Test / parallelExecution := false
+Test / javaOptions ++= (Compile / run / javaOptions).value
+// Tester aussi le JDBC avec un fuseau JVM différent du fuseau technique Spark (UTC).
+Test / javaOptions += "-Duser.timezone=Europe/Paris"

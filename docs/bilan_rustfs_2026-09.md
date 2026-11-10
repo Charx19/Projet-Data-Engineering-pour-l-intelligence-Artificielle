@@ -32,8 +32,8 @@ La source de réservation est conservée en texte. Le dictionnaire TLC de mars 2
 | Indicateur | `distance_zero` | `trip_distance = 0` | 147158 |
 | Indicateur | `tarif_compteur_negatif` | `fare_amount < 0` | 14190 |
 | Indicateur | `total_negatif` | `total_amount < 0` | 14688 |
-| Indicateur | `zone_depart_a_verifier` | `PULocationID IS NULL OR PULocationID NOT BETWEEN 1 AND 265` | 0 |
-| Indicateur | `zone_arrivee_a_verifier` | `DOLocationID IS NULL OR DOLocationID NOT BETWEEN 1 AND 265` | 0 |
+| Indicateur | `zone_depart_a_verifier` | `PULocationID IS NULL OR PULocationID NOT BETWEEN 1 AND 265 OR PULocationID <> floor(PULocationID)` | 0 |
+| Indicateur | `zone_arrivee_a_verifier` | `DOLocationID IS NULL OR DOLocationID NOT BETWEEN 1 AND 265 OR DOLocationID <> floor(DOLocationID)` | 0 |
 | Indicateur | `depart_hors_mois` | `date_format(tpep_pickup_datetime, 'yyyy-MM') <> '2026-09'` | 22 |
 | Indicateur | `composante_tarifaire_absente` | `extra IS NULL OR mta_tax IS NULL OR tip_amount IS NULL OR tolls_amount IS NULL OR improvement_surcharge IS NULL OR congestion_surcharge IS NULL OR Airport_fee IS NULL OR cbd_congestion_fee IS NULL` | 1190413 |
 | Indicateur | `composante_tarifaire_negative` | `extra < 0 OR mta_tax < 0 OR tip_amount < 0 OR tolls_amount < 0 OR improvement_surcharge < 0 OR congestion_surcharge < 0 OR Airport_fee < 0 OR cbd_congestion_fee < 0` | 14669 |

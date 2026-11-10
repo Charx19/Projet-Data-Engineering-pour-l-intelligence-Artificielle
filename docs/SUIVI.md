@@ -5,15 +5,40 @@ Rendu = Pull Request vers `main` + rapport et code zippé sur Teams.
 
 Légende : ✅ fait · 🟡 en cours · ⬜ à faire
 
-Dernière mise à jour : 09/11/2026
+Dernière mise à jour : 10/11/2026
+
+Les exercices 2 et 3 sont implémentés et validés sur le mois réel de septembre
+2026. Le modèle reste à relire en équipe. Les exercices 4 et 5 et le rendu final
+restent à réaliser. La publication du travail sur la branche personnelle
+`anselme-wendpegre-kabore` est notée effectuée sur confirmation de Wendpêgré KABORE.
+La prochaine étape est d'ouvrir une PR vers `main` pour relecture et fusion.
+La passation et cette mise à jour du suivi sont à inclure dans un nouveau commit
+et push documentaire.
 
 ## Branches
 
 | Branche | Qui | Contenu | Statut |
 |---|---|---|---|
-| `main` | — | README seul | branche de rendu |
+| `main` | équipe | Base commune du projet et contributions déjà intégrées | branche cible des PR |
 | `samuel-initialisation` | Samuel | template du prof, passation | ✅ poussée |
 | `Charles` | Charles | template de Samuel fusionné | 🟡 |
+| `anselme-wendpegre-kabore` | Wendpêgré KABORE | Exercice 2 branche PostgreSQL, exercice 3, tests, documentation et preuves réelles | ✅ push confirmé par Wendpêgré ; PR vers `main` à ouvrir |
+
+## Publication des exercices 2–3
+
+| Étape | Qui | Statut |
+|---|---|---|
+| Commit des modifications et preuves sur `anselme-wendpegre-kabore` | Wendpêgré KABORE | ✅ publication confirmée par Wendpêgré |
+| Push de la branche personnelle vers `origin` | Wendpêgré KABORE | ✅ confirmé par Wendpêgré |
+| Rédiger la passation des exercices 2–3 | Wendpêgré KABORE | ✅ [passation](PASSATION_WENDPEGRE.md) |
+| Publier la nouvelle passation et la mise à jour du suivi | Wendpêgré KABORE | ⬜ |
+| Ouvrir une PR de `anselme-wendpegre-kabore` vers `main`, avec les validations et liens vers les bilans | Wendpêgré KABORE | ⬜ |
+| Relire la PR et le modèle en équipe, puis fusionner dans `main` | équipe | ⬜ |
+
+Le statut du push ci-dessus est déclaratif : il reprend la confirmation de
+Wendpêgré, sans vérification du dépôt distant. La PR et la fusion ne sont pas
+encore déclarées effectuées. Cette PR de contribution est distincte du rendu
+final du projet complet.
 
 ## Exercice 1 — Collecte vers le Data Lake (RustFS)
 
@@ -32,21 +57,35 @@ Dernière mise à jour : 09/11/2026
 
 | Tâche | Qui | Statut |
 |---|---|---|
-| Ajouter PostgreSQL au `docker-compose.yml` | | ⬜ |
+| Ajouter PostgreSQL au `docker-compose.yml` | Wendpêgré KABORE | ✅ |
 | Relire le Parquet brut de septembre 2026 depuis RustFS et examiner son contenu | Samuel | ✅ |
 | Valider les données selon le dictionnaire NYC et documenter les règles retenues | Samuel | ✅ |
 | Écrire le Parquet nettoyé dans RustFS et vérifier sa relecture | Samuel | ✅ |
-| Branche 2 : transformations → ingestion PostgreSQL (après l'exo 3) | | ⬜ |
-| Tests unitaires | | ⬜ |
+| Branche 2 : transformations → ingestion PostgreSQL (après l'exo 3) | Wendpêgré KABORE | ✅ |
+| Tests unitaires et intégration PostgreSQL de la branche 2 | Wendpêgré KABORE | ✅ |
+| Exécuter les deux branches sur le mois réel : 3 876 044 courses | Wendpêgré KABORE | ✅ |
+| Comparer les 26 colonnes métier et les 14 indicateurs entre RustFS et PostgreSQL | Wendpêgré KABORE | ✅ |
+| Relancer le mois complet et vérifier l'absence de doublons | Wendpêgré KABORE | ✅ |
 
 ## Exercice 3 — Data Warehouse, modèle multidimensionnel (SQL)
 
 | Tâche | Qui | Statut |
 |---|---|---|
-| Choisir étoile / flocon / constellation (à justifier dans le rapport) | | ⬜ |
-| Se mettre d'accord sur les tables avant l'ingestion Spark | équipe | ⬜ |
-| `creation.sql` (tables + contraintes) | | ⬜ |
-| `insertion.sql` (données de référence du dictionnaire NYC) | | ⬜ |
+| Choisir étoile / flocon / constellation (à justifier dans le rapport) | Wendpêgré KABORE | ✅ flocon, justification documentée |
+| Relire le modèle et les tables proposées en équipe | équipe | ⬜ |
+| `creation.sql` (tables + contraintes) | Wendpêgré KABORE | ✅ |
+| `insertion.sql` (données de référence du dictionnaire NYC) | Wendpêgré KABORE | ✅ |
+| Exécuter les requêtes OLAP et les contrôles de cohérence sur les données réelles | Wendpêgré KABORE | ✅ |
+
+[Modèle, transformations et commandes des exercices 2–3](EXERCICES_2_3.md).
+Validation du 10/11/2026 : 6 tests unitaires et 1 test d'intégration réussis avec
+Spark 4.2.0 et PostgreSQL 16.15, puis exécution des deux branches sur le fichier
+officiel de septembre : **3 876 044 courses** dans RustFS et PostgreSQL. Une relance
+complète conserve cet effectif, les sommes des mesures et l'empreinte des 26 colonnes
+métier. Les 14 indicateurs concordent ; références manquantes, incohérences et
+staging restant : zéro. Les requêtes OLAP ont été exécutées sur les données réelles.
+
+[Bilan d'exécution et preuves avant/après relance](bilan_postgres_2026-09.md).
 
 ## Exercice 4 — Visualisation
 
@@ -77,6 +116,7 @@ Dernière mise à jour : 09/11/2026
 
 | Tâche | Qui | Statut |
 |---|---|---|
+| Préparer les explications et preuves des exercices 2–3 dans `docs/` | Wendpêgré KABORE | ✅ [guide](EXERCICES_2_3.md), [bilan](bilan_postgres_2026-09.md) et [preuves](preuves_2026-09/) |
 | Mini-rapport (actions des 5 exercices + captures du dashboard) dans `docs/` | | ⬜ |
 | Remplir le template de PR (membres, tests, limites) | | ⬜ |
 | PR finale vers `main` | | ⬜ |

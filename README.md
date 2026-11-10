@@ -1,5 +1,35 @@
 # Projet Big Data — NYC Yellow Taxi (CY Tech ING3)
 
+## Exercices 2 et 3 — ingestion vers PostgreSQL
+
+Le modèle en flocon et ses référentiels sont dans `exo3_sql_olap/creation.sql` et
+`exo3_sql_olap/insertion.sql`. Docker Compose les applique au premier démarrage du
+service `postgres`.
+
+Avec le fichier brut du mois déjà dans RustFS :
+
+```bash
+docker compose up -d --wait rustfs postgres
+cd exo2_data_ingestion
+sbt "runMain NettoyerTaxisJaunes 2026-09 --postgres"
+sbt "runMain VerifierTaxisPostgres 2026-09"
+```
+
+Cette commande exécute les deux branches du même job Spark : Parquet validé dans
+RustFS et ingestion transactionnelle dans PostgreSQL. Une relance remplace le mois
+traité en conservant les autres mois.
+
+[Modèle, règles de transformation, configuration et tests](docs/EXERCICES_2_3.md).
+
+Le vérificateur rapproche les 26 colonnes métier du Parquet nettoyé et des faits
+PostgreSQL et produit un [rapport de contrôle](docs/controle_postgres_2026-09.md).
+
+[Bilan réel : 3 876 044 courses et relance sans doublons](docs/bilan_postgres_2026-09.md).
+
+[Passation de Wendpêgré KABORE — reprise et suite du projet](docs/PASSATION_WENDPEGRE.md).
+
+## Exemple de connexion RustFS du cours
+
 Le code minimal pour faire fonctionner un code avec RustFS :
 ```scala
 import org.apache.spark.sql.{SparkSession, DataFrame}

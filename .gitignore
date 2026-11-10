@@ -6,3 +6,4 @@ target/
 .bsp/
 **/project/target/
 **/project/project/
+.env
