@@ -5,40 +5,40 @@ Rendu = Pull Request vers `main` + rapport et code zippé sur Teams.
 
 Légende : ✅ fait · 🟡 en cours · ⬜ à faire
 
-Dernière mise à jour : 10/11/2026
+Dernière mise à jour : 11/11/2026
 
 Les exercices 2 et 3 sont implémentés et validés sur le mois réel de septembre
 2026. Le modèle reste à relire en équipe. Les exercices 4 et 5 et le rendu final
-restent à réaliser. La publication du travail sur la branche personnelle
-`anselme-wendpegre-kabore` est notée effectuée sur confirmation de Wendpêgré KABORE.
-La prochaine étape est d'ouvrir une PR vers `main` pour relecture et fusion.
-La passation et cette mise à jour du suivi sont à inclure dans un nouveau commit
-et push documentaire.
+restent à réaliser. Le travail a été poussé sur `anselme-wendpegre-kabore`, puis
+intégré dans `main` par la [PR nº 6](https://github.com/Charx19/Projet-Data-Engineering-pour-l-intelligence-Artificielle/pull/6),
+fusionnée le 11 novembre 2026 (heure de Paris). La passation et les preuves sont
+incluses. La relecture du modèle en équipe peut se poursuivre à partir de cette base.
 
 ## Branches
 
 | Branche | Qui | Contenu | Statut |
 |---|---|---|---|
-| `main` | équipe | Base commune du projet et contributions déjà intégrées | branche cible des PR |
+| `main` | équipe | Base commune du projet, exercices 2–3 intégrés | ✅ PR nº 6 fusionnée |
 | `samuel-initialisation` | Samuel | template du prof, passation | ✅ poussée |
 | `Charles` | Charles | template de Samuel fusionné | 🟡 |
-| `anselme-wendpegre-kabore` | Wendpêgré KABORE | Exercice 2 branche PostgreSQL, exercice 3, tests, documentation et preuves réelles | ✅ push confirmé par Wendpêgré ; PR vers `main` à ouvrir |
+| `anselme-wendpegre-kabore` | Wendpêgré KABORE | Exercice 2 branche PostgreSQL, exercice 3, tests, documentation et preuves réelles | ✅ poussée et intégrée dans `main` par la PR nº 6 |
 
 ## Publication des exercices 2–3
 
 | Étape | Qui | Statut |
 |---|---|---|
-| Commit des modifications et preuves sur `anselme-wendpegre-kabore` | Wendpêgré KABORE | ✅ publication confirmée par Wendpêgré |
-| Push de la branche personnelle vers `origin` | Wendpêgré KABORE | ✅ confirmé par Wendpêgré |
+| Commit des modifications et preuves sur `anselme-wendpegre-kabore` | Wendpêgré KABORE | ✅ `4f391cd` |
+| Push de la branche personnelle vers `origin` | Wendpêgré KABORE | ✅ effectué et vérifié sur GitHub |
 | Rédiger la passation des exercices 2–3 | Wendpêgré KABORE | ✅ [passation](PASSATION_WENDPEGRE.md) |
-| Publier la nouvelle passation et la mise à jour du suivi | Wendpêgré KABORE | ⬜ |
-| Ouvrir une PR de `anselme-wendpegre-kabore` vers `main`, avec les validations et liens vers les bilans | Wendpêgré KABORE | ⬜ |
-| Relire la PR et le modèle en équipe, puis fusionner dans `main` | équipe | ⬜ |
+| Publier la passation et le suivi accompagnant le code | Wendpêgré KABORE | ✅ inclus dans le commit `4f391cd` et la PR nº 6 |
+| Ouvrir une PR de `anselme-wendpegre-kabore` vers `main`, avec les validations et liens vers les bilans | Wendpêgré KABORE | ✅ [PR nº 6](https://github.com/Charx19/Projet-Data-Engineering-pour-l-intelligence-Artificielle/pull/6) |
+| Fusionner la contribution dans `main` | Wendpêgré KABORE | ✅ fusion `2296647`, le 11/11/2026 |
+| Relire le modèle en équipe et partager les éventuels ajustements | équipe | ⬜ |
 
-Le statut du push ci-dessus est déclaratif : il reprend la confirmation de
-Wendpêgré, sans vérification du dépôt distant. La PR et la fusion ne sont pas
-encore déclarées effectuées. Cette PR de contribution est distincte du rendu
-final du projet complet.
+Le push et l'état `MERGED` de la PR ont été vérifiés sur le dépôt distant.
+GitHub indiquait une fusion sans conflit et ne déclarait aucun contrôle CI sur
+cette PR lors de la fusion. Les validations locales et réelles sont détaillées
+ci-dessous. Cette PR de contribution est distincte du rendu final du projet complet.
 
 ## Exercice 1 — Collecte vers le Data Lake (RustFS)
 

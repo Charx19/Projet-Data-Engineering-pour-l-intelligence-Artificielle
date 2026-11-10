@@ -1,10 +1,12 @@
 # Passation — Wendpêgré KABORE — exercices 2 et 3
 
-Mise à jour : 10 novembre 2026.
+Mise à jour : 11 novembre 2026.
 Branche : `anselme-wendpegre-kabore`.
-Le push du travail est noté effectué sur confirmation de Wendpêgré.
-La PR vers `main` et la relecture en équipe restent à faire. Ce document et la
-dernière mise à jour du suivi sont à ajouter au prochain commit documentaire.
+Le travail, les preuves et cette passation ont été poussés dans le commit
+`4f391cd`, puis intégrés dans `main` par la
+[PR nº 6](https://github.com/Charx19/Projet-Data-Engineering-pour-l-intelligence-Artificielle/pull/6),
+fusionnée le 11 novembre 2026 (heure de Paris), commit de fusion `2296647`.
+La relecture du modèle en équipe reste à organiser.
 
 ## Travail réalisé
 
@@ -84,7 +86,7 @@ La justification du modèle et les tests reproductibles sont dans le
   code TLC 99 ; les transformations sont documentées dans le guide.
 - Pour les composants Python des exercices 4–5 : UV ; pour l'EDA : Marimo,
   conformément aux consignes du dépôt.
-- Relire le modèle en équipe, ouvrir et fusionner la PR, puis terminer les
-  exercices 4–5, le rapport final et les livrables de rendu.
+- Relire le modèle en équipe, partager les ajustements éventuels dans une nouvelle
+  PR, puis terminer les exercices 4–5, le rapport final et les livrables de rendu.
 
 Le [suivi du projet](SUIVI.md) récapitule les tâches restantes.
