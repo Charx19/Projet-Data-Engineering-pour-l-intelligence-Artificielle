@@ -1,5 +1,11 @@
 # Passation — démarrage du projet
 
+> Archive de la passation initiale. Les rubriques ci-dessous décrivent l'état au
+> démarrage du projet. Depuis, la collecte Scala, les exercices 2 et 3 et leur
+> validation sur le mois complet ont été réalisés.
+> Consulter le [suivi actuel](SUIVI.md), le [guide des exercices 2–3](EXERCICES_2_3.md)
+> et le [bilan d'exécution réelle](bilan_postgres_2026-09.md) pour l'état à jour.
+
 ## Avancement
 - Le modèle du professeur a été récupéré.
 - RustFS a été démarré et sa console est accessible.

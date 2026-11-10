@@ -6,8 +6,9 @@ import org.apache.hadoop.fs.{Path => CheminLac}
 import org.apache.spark.sql.{Column, DataFrame, SparkSession}
 import org.apache.spark.sql.functions._
 import org.apache.spark.sql.types.NumericType
+import org.apache.spark.storage.StorageLevel
 
-/** Branche RustFS de l'exercice 2. Un fichier source correspond à un mois de publication. */
+/** Exercice 2 : validation commune, branche RustFS et branche PostgreSQL facultative. */
 object NettoyerTaxisJaunes {
   private val montants = Seq("fare_amount", "extra", "mta_tax", "tip_amount", "tolls_amount",
     "improvement_surcharge", "total_amount")
@@ -62,8 +63,8 @@ object NettoyerTaxisJaunes {
       "distance_zero" -> "trip_distance = 0",
       "tarif_compteur_negatif" -> "fare_amount < 0",
       "total_negatif" -> "total_amount < 0",
-      "zone_depart_a_verifier" -> "PULocationID IS NULL OR PULocationID NOT BETWEEN 1 AND 265",
-      "zone_arrivee_a_verifier" -> "DOLocationID IS NULL OR DOLocationID NOT BETWEEN 1 AND 265",
+      "zone_depart_a_verifier" -> "PULocationID IS NULL OR PULocationID NOT BETWEEN 1 AND 265 OR PULocationID <> floor(PULocationID)",
+      "zone_arrivee_a_verifier" -> "DOLocationID IS NULL OR DOLocationID NOT BETWEEN 1 AND 265 OR DOLocationID <> floor(DOLocationID)",
       "depart_hors_mois" -> s"date_format(tpep_pickup_datetime, 'yyyy-MM') <> '$mois'",
       "composante_tarifaire_absente" -> accessoires.map(n => s"$n IS NULL").mkString(" OR "),
       "composante_tarifaire_negative" -> accessoires.map(n => s"$n < 0").mkString(" OR ")
@@ -118,11 +119,14 @@ object NettoyerTaxisJaunes {
   }
 
   def main(args: Array[String]): Unit = {
-    require(args.length == 1, "Usage : runMain NettoyerTaxisJaunes AAAA-MM")
+    require(args.length == 1 || (args.length == 2 && args(1) == "--postgres"),
+      "Usage : runMain NettoyerTaxisJaunes AAAA-MM [--postgres]")
+    val versPostgres = args.length == 2
     val mois = Main.validerMois(args(0))
     val source = Main.cheminLac(mois)
     val dest = new CheminLac(s"s3a://${Main.Bucket}/nyc_clean/${Main.nomFichier(mois)}")
     val spark = Main.creerSpark()
+    spark.conf.set("spark.sql.session.timeZone", "UTC")
     try {
       val brut = spark.read.parquet(source)
       verifierSchema(brut)
@@ -130,6 +134,7 @@ object NettoyerTaxisJaunes {
       val alertes = signalements(brut, mois)
       val etiquettes = alertes.map { case (nom, condition) => when(expr(condition), lit(nom)) }
       val propre = brut.withColumn(colonneQualite, array_compact(array(etiquettes: _*)))
+        .persist(StorageLevel.MEMORY_AND_DISK)
       val bilanSeulement = Seq("tarif_et_transmission_absents" -> "RatecodeID IS NULL AND store_and_fwd_flag IS NULL")
       val regles = blocages ++ alertes ++ bilanSeulement
       val agregats = Seq(count(lit(1)).as("courses"), empreinte(propre)) ++
@@ -162,6 +167,8 @@ object NettoyerTaxisJaunes {
         "", "[Dictionnaire des taxis jaunes](https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf) · [Référentiel des zones](https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv)")
       enregistrerBilan(Paths.get("..", "docs", s"bilan_rustfs_$mois.md"), texte)
       println(s"[RUSTFS_OK] mois=$mois brut=$lignes relu=$lignes sortie=$dest")
+      if (versPostgres) EntrepotPostgres.charger(propre, mois, lignes)
+      propre.unpersist()
     } finally spark.stop()
   }
 }
