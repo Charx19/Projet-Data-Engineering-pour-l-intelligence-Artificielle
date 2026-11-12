@@ -1,0 +1,74 @@
+{
+  "version": "1",
+  "metadata": {
+    "marimo_version": "0.25.2",
+    "script_metadata_hash": null
+  },
+  "cells": [
+    {
+      "id": "Hbol",
+      "code_hash": "1eef28a63cf1c9e0359fdf609796e206",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "MJUe",
+      "code_hash": "e2696d70ba00efa2ae466ace69ef5473",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"exercice-4-analyse-des-taxis-jaunes-de-new-york-septembre-2026\">Exercice 4 \u2014 Analyse des taxis jaunes de New York (septembre 2026)</h1></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "vblA",
+      "code_hash": "7d46f1d6a2d8b56bf0f31ee8d1afe557",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "bkHC",
+      "code_hash": "f63d1d2a9e2eeebd8efabcddc34a1303",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "lEQa",
+      "code_hash": "fb144a9c0256ac6ef2bdbf996e140be8",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "<marimo-ui-element object-id='lEQa-0' random-id='4b94d4db-87b6-215d-9bcb-291e58dbacc8'><marimo-table data-initial-value='[]' data-label='null' data-data='&quot;[{&#92;&quot;mois_source&#92;&quot;:&#92;&quot;2026-09-01&#92;&quot;,&#92;&quot;nombre_courses&#92;&quot;:3876044,&#92;&quot;charge_le&#92;&quot;:&#92;&quot;2026-11-12 08:46:29.819438+00:00&#92;&quot;}]&quot;' data-total-rows='1' data-total-columns='3' data-max-columns='50' data-banner-text='&quot;&quot;' data-pagination='false' data-page-size='10' data-field-types='[[&quot;mois_source&quot;,[&quot;string&quot;,&quot;object&quot;]],[&quot;nombre_courses&quot;,[&quot;integer&quot;,&quot;int64&quot;]],[&quot;charge_le&quot;,[&quot;datetime&quot;,&quot;datetime64[us, UTC]&quot;]]]' data-show-filters='true' data-show-download='true' data-show-search='true' data-show-column-summaries='false' data-show-data-types='true' data-show-page-size-selector='false' data-show-column-explorer='true' data-show-chart-builder='true' data-row-headers='[]' data-hidden-columns='[]' data-has-stable-row-id='false' data-lazy='false' data-preload='false'></marimo-table></marimo-ui-element>"
+          }
+        }
+      ],
+      "console": []
+    }
+  ]
+}
