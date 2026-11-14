@@ -269,5 +269,130 @@ def _(FILTRE, mo, px, requete):
     return
 
 
+@app.cell
+def _(mo):
+    mo.md("""
+    ## 4. Prix et paiement
+    """)
+    return
+
+
+@app.cell
+def _(FILTRE, mo, px, requete):
+    _df = requete(f"""
+        SELECT LEAST(FLOOR(f.montant_total / 5) * 5, 100)::int AS tranche,
+               COUNT(*) AS nb_courses
+        FROM taxi.fait_course f
+        WHERE {FILTRE} AND f.montant_total >= 0
+        GROUP BY tranche
+        ORDER BY tranche
+    """)
+    _negatifs = requete(f"""
+        SELECT COUNT(*) AS n FROM taxi.fait_course f
+        WHERE {FILTRE} AND f.montant_total < 0
+    """).iloc[0]["n"]
+
+    _df["tranche"] = _df["tranche"].map(lambda t: "100 $ et +" if t == 100 else f"{t}–{t + 5} $")
+    mo.vstack([
+        px.bar(_df, x="tranche", y="nb_courses",
+               title="Distribution du prix total des courses",
+               labels={"tranche": "Prix total", "nb_courses": "Courses"}),
+        mo.md(f"*{_negatifs} courses ont un montant négatif (remboursements, annulations) : "
+              "elles sont conservées dans l'entrepôt mais exclues de ce graphique.*"),
+    ])
+    return
+
+
+@app.cell
+def _(FILTRE, px, requete):
+    _df = requete(f"""
+        SELECT AVG(f.montant_compteur)::float                       AS "Compteur",
+               AVG(COALESCE(f.supplement, 0))::float                AS "Suppléments",
+               AVG(COALESCE(f.taxe_mta, 0))::float                  AS "Taxe MTA",
+               AVG(COALESCE(f.supplement_amelioration, 0))::float   AS "Supplément amélioration",
+               AVG(COALESCE(f.supplement_congestion, 0))::float     AS "Supplément congestion",
+               AVG(COALESCE(f.frais_congestion_cbd, 0))::float      AS "Frais congestion CBD",
+               AVG(COALESCE(f.frais_aeroport, 0))::float            AS "Frais aéroport",
+               AVG(COALESCE(f.peages, 0))::float                    AS "Péages",
+               AVG(COALESCE(f.pourboire, 0))::float                 AS "Pourboire",
+               AVG(f.montant_total)::float                          AS "Total"
+        FROM taxi.fait_course f
+        WHERE {FILTRE}
+    """)
+    _total = _df.loc[0, "Total"]
+    _composantes = _df.drop(columns="Total").T.reset_index()
+    _composantes.columns = ["composante", "montant_moyen"]
+
+    _fig = px.bar(_composantes, x="montant_moyen", y="composante", orientation="h",
+                  text=_composantes["montant_moyen"].round(2),
+                  title=f"Composition du prix moyen d'une course ({_total:.2f} $)",
+                  labels={"montant_moyen": "Montant moyen ($)", "composante": ""})
+    _fig.update_yaxes(categoryorder="total ascending")
+    _fig
+    return
+
+
+@app.cell
+def _(FILTRE, mo, px, requete):
+    _df = requete(f"""
+        SELECT p.libelle                                                     AS paiement,
+               COUNT(*)                                                      AS nb_courses,
+               AVG(f.montant_total)::float                                   AS prix_moyen,
+               AVG(f.pourboire)::float                                       AS pourboire_moyen,
+               (100 * AVG(f.pourboire / NULLIF(f.montant_total, 0)))::float  AS pourboire_pct
+        FROM taxi.fait_course f
+        JOIN taxi.dim_paiement p USING (paiement_id)
+        WHERE {FILTRE}
+        GROUP BY p.paiement_id, p.libelle
+        ORDER BY nb_courses DESC
+    """)
+    mo.vstack([
+        mo.hstack([
+            px.pie(_df, names="paiement", values="nb_courses", title="Répartition des modes de paiement"),
+            px.bar(_df, x="paiement", y="pourboire_pct",
+                   title="Pourboire moyen (% du prix total)",
+                   labels={"paiement": "", "pourboire_pct": "Pourboire (%)"}),
+        ]),
+        _df.round(2),
+    ])
+    return
+
+
+@app.cell
+def _(FILTRE, px, requete):
+    _df = requete(f"""
+        SELECT LEAST(FLOOR(f.distance_miles), 30)::int  AS distance_miles,
+               COUNT(*)                                 AS nb_courses,
+               AVG(f.montant_total)::float              AS prix_moyen,
+               AVG(f.duree_secondes)::float / 60        AS duree_moyenne_min
+        FROM taxi.fait_course f
+        WHERE {FILTRE} AND f.montant_total >= 0
+        GROUP BY 1
+        ORDER BY 1
+    """)
+    px.line(_df, x="distance_miles", y="prix_moyen", markers=True,
+            hover_data=["nb_courses", "duree_moyenne_min"],
+            title="Prix moyen selon la distance (tranches d'un mile, 30 = 30 miles et plus)",
+            labels={"distance_miles": "Distance (miles)", "prix_moyen": "Prix moyen ($)"})
+    return
+
+
+@app.cell
+def _(FILTRE, requete):
+    _df = requete(f"""
+        SELECT t.libelle                    AS tarif,
+               COUNT(*)                     AS nb_courses,
+               AVG(f.montant_total)::float  AS prix_moyen,
+               AVG(f.distance_miles)::float AS distance_moyenne
+        FROM taxi.fait_course f
+        JOIN taxi.dim_tarif t USING (tarif_id)
+        WHERE {FILTRE}
+        GROUP BY t.tarif_id, t.libelle
+        ORDER BY nb_courses DESC
+    """)
+    _df.round(2)
+    return
+
+
 if __name__ == "__main__":
     app.run()
