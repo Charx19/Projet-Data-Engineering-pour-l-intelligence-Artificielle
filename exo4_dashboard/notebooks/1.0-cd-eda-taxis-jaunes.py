@@ -304,7 +304,7 @@ def _(FILTRE, mo, px, requete):
 
 
 @app.cell
-def _(FILTRE, px, requete):
+def _(FILTRE, mo, px, requete):
     _df = requete(f"""
         SELECT AVG(f.montant_compteur)::float                       AS "Compteur",
                AVG(COALESCE(f.supplement, 0))::float                AS "Suppléments",
@@ -315,12 +315,15 @@ def _(FILTRE, px, requete):
                AVG(COALESCE(f.frais_aeroport, 0))::float            AS "Frais aéroport",
                AVG(COALESCE(f.peages, 0))::float                    AS "Péages",
                AVG(COALESCE(f.pourboire, 0))::float                 AS "Pourboire",
-               AVG(f.montant_total)::float                          AS "Total"
+               AVG(f.montant_total)::float                          AS "Total",
+               COUNT(*)                                             AS nb_courses
         FROM taxi.fait_course f
         WHERE {FILTRE}
+          AND NOT ('composante_tarifaire_absente' = ANY(f.indicateurs_qualite))
     """)
     _total = _df.loc[0, "Total"]
-    _composantes = _df.drop(columns="Total").T.reset_index()
+    _nb = _df.loc[0, "nb_courses"]
+    _composantes = _df.drop(columns=["Total", "nb_courses"]).T.reset_index()
     _composantes.columns = ["composante", "montant_moyen"]
 
     _fig = px.bar(_composantes, x="montant_moyen", y="composante", orientation="h",
@@ -328,7 +331,12 @@ def _(FILTRE, px, requete):
                   title=f"Composition du prix moyen d'une course ({_total:.2f} $)",
                   labels={"montant_moyen": "Montant moyen ($)", "composante": ""})
     _fig.update_yaxes(categoryorder="total ascending")
-    _fig
+
+    mo.vstack([
+        _fig,
+        mo.md(f"*Calculé sur les {_nb} courses dont toutes les composantes du prix sont renseignées "
+              "(les courses portant l'indicateur `composante_tarifaire_absente` sont exclues, cf. section 5).*"),
+    ])
     return
 
 
@@ -391,6 +399,110 @@ def _(FILTRE, requete):
         ORDER BY nb_courses DESC
     """)
     _df.round(2)
+    return
+
+
+@app.cell
+def _(mo):
+    mo.md("""
+    ## 5. Qualité des données
+
+    Les anomalies ne sont pas supprimées lors de l'ingestion (exercice 2) : elles sont
+    signalées dans la colonne `indicateurs_qualite`. Une course peut en porter plusieurs.
+    """)
+    return
+
+
+@app.cell
+def _(FILTRE, mo, requete):
+    _df = requete(f"""
+        SELECT COUNT(*)                                                 AS nb_courses,
+               COUNT(*) FILTER (WHERE cardinality(f.indicateurs_qualite) = 0) AS nb_sans_anomalie
+        FROM taxi.fait_course f
+        WHERE {FILTRE}
+    """).iloc[0]
+    _pct = 100 * _df["nb_sans_anomalie"] / _df["nb_courses"]
+    mo.hstack([
+        mo.stat(value=f"{_pct:.1f} %", label="Courses sans aucune anomalie",
+                caption=f"{_df['nb_sans_anomalie']} sur {_df['nb_courses']}"),
+        mo.stat(value=f"{100 - _pct:.1f} %", label="Courses avec au moins un indicateur"),
+    ])
+    return
+
+
+@app.cell
+def _(FILTRE, mo, px, requete):
+    _df = requete(f"""
+        SELECT q.indicateur, COUNT(*) AS nb_courses
+        FROM taxi.fait_course f
+        CROSS JOIN LATERAL UNNEST(f.indicateurs_qualite) AS q(indicateur)
+        WHERE {FILTRE}
+        GROUP BY q.indicateur
+        ORDER BY nb_courses DESC
+    """)
+    _total = requete(f"SELECT COUNT(*) AS n FROM taxi.fait_course f WHERE {FILTRE}").iloc[0]["n"]
+    _df["pct_courses"] = (100 * _df["nb_courses"] / _total).round(2)
+
+    _fig = px.bar(_df, x="pct_courses", y="indicateur", orientation="h", text="pct_courses",
+                  title="Part des courses concernées par chaque indicateur de qualité (%)",
+                  labels={"pct_courses": "% des courses", "indicateur": ""})
+    _fig.update_yaxes(categoryorder="total ascending")
+    mo.vstack([_fig, _df])
+    return
+
+
+@app.cell
+def _(FILTRE, requete):
+    _df = requete(f"""
+        SELECT p.libelle AS paiement,
+               COUNT(*)  AS nb_courses,
+               COUNT(*) FILTER (WHERE 'tarif_absent' = ANY(f.indicateurs_qualite)) AS nb_tarif_absent
+        FROM taxi.fait_course f
+        JOIN taxi.dim_paiement p USING (paiement_id)
+        WHERE {FILTRE}
+        GROUP BY p.paiement_id, p.libelle
+        ORDER BY nb_courses DESC
+    """)
+    _df["pct_tarif_absent"] = (100 * _df["nb_tarif_absent"] / _df["nb_courses"]).round(1)
+    _df
+    return
+
+
+@app.cell
+def _(FILTRE, mo, requete):
+    _df = requete(f"""
+        SELECT 'Distance (miles)' AS mesure,
+               MIN(f.distance_miles)::float AS min,
+               PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY f.distance_miles) AS q1,
+               PERCENTILE_CONT(0.50) WITHIN GROUP (ORDER BY f.distance_miles) AS mediane,
+               PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY f.distance_miles) AS q3,
+               PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY f.distance_miles) AS p99,
+               MAX(f.distance_miles)::float AS max
+        FROM taxi.fait_course f WHERE {FILTRE}
+        UNION ALL
+        SELECT 'Durée (minutes)',
+               MIN(f.duree_secondes)::float / 60,
+               PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY f.duree_secondes) / 60,
+               PERCENTILE_CONT(0.50) WITHIN GROUP (ORDER BY f.duree_secondes) / 60,
+               PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY f.duree_secondes) / 60,
+               PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY f.duree_secondes) / 60,
+               MAX(f.duree_secondes)::float / 60
+        FROM taxi.fait_course f WHERE {FILTRE}
+        UNION ALL
+        SELECT 'Prix total ($)',
+               MIN(f.montant_total)::float,
+               PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY f.montant_total),
+               PERCENTILE_CONT(0.50) WITHIN GROUP (ORDER BY f.montant_total),
+               PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY f.montant_total),
+               PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY f.montant_total),
+               MAX(f.montant_total)::float
+        FROM taxi.fait_course f WHERE {FILTRE}
+    """)
+    mo.vstack([
+        mo.md("Le 99e centile (**p99**) indique la valeur sous laquelle se trouvent 99 % des courses : "
+              "un **max** très loin du p99 révèle des valeurs aberrantes."),
+        _df.round(2),
+    ])
     return
 
 
