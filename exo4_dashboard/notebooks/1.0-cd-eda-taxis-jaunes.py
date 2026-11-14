@@ -161,5 +161,113 @@ def _(FILTRE, px, requete):
     return
 
 
+@app.cell
+def _(mo):
+    mo.md("""
+    ## 3. Géographie
+    """)
+    return
+
+
+@app.cell
+def _(FILTRE, mo, px, requete):
+    _df = requete(f"""
+        SELECT a.nom                       AS arrondissement,
+               COUNT(*)                    AS nb_courses,
+               SUM(f.montant_total)::float AS chiffre_affaires,
+               AVG(f.montant_total)::float AS prix_moyen
+        FROM taxi.fait_course f
+        JOIN taxi.dim_zone z           ON z.zone_id = f.zone_depart_id
+        JOIN taxi.dim_arrondissement a ON a.arrondissement_id = z.arrondissement_id
+        WHERE {FILTRE}
+        GROUP BY a.nom
+        ORDER BY nb_courses DESC
+    """)
+    _df["part_pct"] = (100 * _df["nb_courses"] / _df["nb_courses"].sum()).round(1)
+
+    _fig = px.bar(_df, x="nb_courses", y="arrondissement", orientation="h", text="part_pct",
+                  title="Courses par arrondissement de départ (texte : % du total)",
+                  labels={"nb_courses": "Courses", "arrondissement": ""})
+    _fig.update_yaxes(categoryorder="total ascending")
+    mo.vstack([_fig, _df.round(2)])
+    return
+
+
+@app.cell
+def _(FILTRE, px, requete):
+    _df = requete(f"""
+        SELECT z.nom AS zone, a.nom AS arrondissement, COUNT(*) AS nb_courses
+        FROM taxi.fait_course f
+        JOIN taxi.dim_zone z           ON z.zone_id = f.zone_depart_id
+        JOIN taxi.dim_arrondissement a ON a.arrondissement_id = z.arrondissement_id
+        WHERE {FILTRE}
+        GROUP BY z.zone_id, z.nom, a.nom
+        ORDER BY nb_courses DESC
+        LIMIT 10
+    """)
+    _fig = px.bar(_df, x="nb_courses", y="zone", color="arrondissement", orientation="h",
+                  title="Les 10 zones de départ les plus fréquentées",
+                  labels={"nb_courses": "Courses", "zone": ""})
+    _fig.update_yaxes(categoryorder="total ascending")
+    _fig
+    return
+
+
+@app.cell
+def _(FILTRE, px, requete):
+    _df = requete(f"""
+        SELECT ad.nom AS depart, aa.nom AS arrivee, COUNT(*) AS nb_courses
+        FROM taxi.fait_course f
+        JOIN taxi.dim_zone zd           ON zd.zone_id = f.zone_depart_id
+        JOIN taxi.dim_arrondissement ad ON ad.arrondissement_id = zd.arrondissement_id
+        JOIN taxi.dim_zone za           ON za.zone_id = f.zone_arrivee_id
+        JOIN taxi.dim_arrondissement aa ON aa.arrondissement_id = za.arrondissement_id
+        WHERE {FILTRE}
+          AND ad.arrondissement_id NOT IN (0, 5, 8)
+          AND aa.arrondissement_id NOT IN (0, 5, 8)
+        GROUP BY ad.nom, aa.nom
+    """)
+    _tableau = _df.pivot(index="depart", columns="arrivee", values="nb_courses").fillna(0)
+    # Pourcentage par ligne : depuis chaque arrondissement, où vont les courses ?
+    _tableau = (_tableau.div(_tableau.sum(axis=1), axis=0) * 100).round(1)
+    px.imshow(_tableau, text_auto=True, aspect="auto", color_continuous_scale="Blues",
+              labels={"x": "Arrondissement d'arrivée", "y": "Arrondissement de départ", "color": "%"},
+              title="Destination des courses selon l'arrondissement de départ (% par ligne)")
+    return
+
+
+@app.cell
+def _(FILTRE, mo, px, requete):
+    _df = requete(f"""
+        SELECT 'Depuis l''aéroport' AS sens, z.nom AS aeroport, COUNT(*) AS nb_courses,
+               AVG(f.montant_total)::float          AS prix_moyen,
+               AVG(f.duree_secondes)::float / 60    AS duree_moyenne_min,
+               AVG(f.distance_miles)::float         AS distance_moyenne
+        FROM taxi.fait_course f
+        JOIN taxi.dim_zone z    ON z.zone_id = f.zone_depart_id
+        JOIN taxi.dim_service s ON s.service_id = z.service_id
+        WHERE {FILTRE} AND s.libelle IN ('Airports', 'EWR')
+        GROUP BY z.nom
+
+        UNION ALL
+
+        SELECT 'Vers l''aéroport', z.nom, COUNT(*),
+               AVG(f.montant_total)::float,
+               AVG(f.duree_secondes)::float / 60,
+               AVG(f.distance_miles)::float
+        FROM taxi.fait_course f
+        JOIN taxi.dim_zone z    ON z.zone_id = f.zone_arrivee_id
+        JOIN taxi.dim_service s ON s.service_id = z.service_id
+        WHERE {FILTRE} AND s.libelle IN ('Airports', 'EWR')
+        GROUP BY z.nom
+    """)
+    _fig = px.bar(_df, x="aeroport", y="nb_courses", color="sens", barmode="group",
+                  hover_data=["prix_moyen", "duree_moyenne_min", "distance_moyenne"],
+                  title="Courses depuis et vers les aéroports",
+                  labels={"aeroport": "", "nb_courses": "Courses", "sens": ""})
+    mo.vstack([_fig, _df.round(2)])
+    return
+
+
 if __name__ == "__main__":
     app.run()
