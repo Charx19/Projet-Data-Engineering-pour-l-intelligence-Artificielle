@@ -64,6 +64,14 @@ def _(requete):
 
 
 @app.cell
+def _(mo):
+    mo.md("""
+    Nous remarquons que la connexion fonctionne bien, nous avons le mois et le nombre de courses qui s'affiche dans le tableau
+    """)
+    return
+
+
+@app.cell
 def _():
     MOIS = "2026-09-01"
     FILTRE = f"""
@@ -101,6 +109,22 @@ def _(FILTRE, mo, requete):
         mo.stat(value=f"{_kpi.duree_moyenne_min:.1f} min", label="Durée moyenne"),
         mo.stat(value=f"{_kpi.distance_moyenne:.2f} miles", label="Distance moyenne"),
     ])
+    return
+
+
+@app.cell
+def _(mo):
+    mo.md("""
+    Voici un résumé de notre base de données : nombre de courses,le chiffre d'affaires, le prix moyen de chaque course, la durée moyenne d'une course et la distance moyenne
+    """)
+    return
+
+
+@app.cell
+def _(mo):
+    mo.md(f"""
+    Pour l'instant, nos valeurs sont dans des ordres de grandeur possible pour une BDD de taxis
+    """)
     return
 
 
