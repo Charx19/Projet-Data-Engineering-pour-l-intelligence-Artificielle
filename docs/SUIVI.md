@@ -91,9 +91,9 @@ staging restant : zéro. Les requêtes OLAP ont été exécutées sur les donné
 
 | Tâche | Qui | Statut |
 |---|---|---|
-| EDA en notebook **Marimo** (pas Jupyter) | | ⬜ |
-| Dashboard connecté à PostgreSQL (projet Python sous **UV**) | | ⬜ |
-| Captures d'écran pour le rapport | | ⬜ |
+| EDA en notebook **Marimo** (pas Jupyter) | | ✅ |
+| Dashboard connecté à PostgreSQL (projet Python sous **UV**) | | ✅ |
+| Captures d'écran pour le rapport | | ✅ |
 
 ## Exercice 5 — Machine learning (prédiction du prix)
 
