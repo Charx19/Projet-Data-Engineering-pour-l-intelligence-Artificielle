@@ -1,5 +1,15 @@
 # Exercice 5 — Estimation du prix d’une course
 
+**Variante finale.** Avec la distance parcourue connue, le modèle obtient
+une **RMSE de 8,61 $** et une **MAE de 4,23 $** sur 788 443 courses du
+Parquet nettoyé de RustFS. Les commandes du modèle final et de Streamlit
+figurent dans le [mini-rapport](../docs/EXERCICE_5.md).
+
+## Historique des essais avant départ
+
+Les résultats ci-dessous concernent les variantes expérimentales
+antérieures à la version finale avec distance parcourue.
+
 Le script prédit le montant total enregistré en dollars à partir des zones TLC
 de départ et d’arrivée, de l’heure et du jour de la semaine. Ces variables sont
 connues avant la course si la destination est renseignée. Le modèle utilise

@@ -91,7 +91,10 @@ a confirmé les résultats de l’essai sur le fichier brut local.
 
 Le seuil de RMSE inférieur à 10 $ est atteint sur la source demandée.
 Le modèle sauvegardé prédit 96,00 $ pour l’exemple de reproduction.
-Les 11 tests unitaires et le contrôle flake8 passent.
+Les 11 tests unitaires et le contrôle flake8 passent. Pyment 0.3.3 a été
+exécuté en mode conversion NumPyDoc sur les scripts Python. Ses suggestions
+ont été relues pour compléter les paramètres et le retour du chargeur
+Streamlit sans introduire de descriptions vides.
 
 ## Démonstration Streamlit
 

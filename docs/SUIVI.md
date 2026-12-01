@@ -5,14 +5,11 @@ Rendu = Pull Request vers `main` + rapport et code zippé sur Teams.
 
 Légende : ✅ fait · 🟡 en cours · ⬜ à faire
 
-Dernière mise à jour : 11/11/2026
+Dernière mise à jour : 01/12/2026
 
-Les exercices 2 et 3 sont implémentés et validés sur le mois réel de septembre
-2026. Le modèle reste à relire en équipe. Les exercices 4 et 5 et le rendu final
-restent à réaliser. Le travail a été poussé sur `anselme-wendpegre-kabore`, puis
-intégré dans `main` par la [PR nº 6](https://github.com/Charx19/Projet-Data-Engineering-pour-l-intelligence-Artificielle/pull/6),
-fusionnée le 11 novembre 2026 (heure de Paris). La passation et les preuves sont
-incluses. La relecture du modèle en équipe peut se poursuivre à partir de cette base.
+Les exercices 1 à 5 sont réalisés. L’exercice 5 est validé sur le Parquet
+nettoyé de RustFS avec une RMSE de 8,61 $. Le rapport commun et le dépôt
+final sur Teams restent à finaliser.
 
 ## Branches
 

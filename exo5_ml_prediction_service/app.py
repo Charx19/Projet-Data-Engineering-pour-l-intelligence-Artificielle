@@ -17,7 +17,20 @@ ZONES = DOSSIER.parent / "exo3_sql_olap/references/taxi_zone_lookup.csv"
 
 @st.cache_resource
 def charger_modele(chemin, modification):
-    """Charger le modèle et actualiser le cache après un réentraînement."""
+    """Charger le modèle et actualiser le cache après un réentraînement.
+
+    Parameters
+    ----------
+    chemin : pathlib.Path
+        Chemin de l’artefact joblib.
+    modification : int
+        Date de modification en nanosecondes utilisée comme clé de cache.
+
+    Returns
+    -------
+    sklearn.pipeline.Pipeline
+        Modèle entraîné avec la distance parcourue.
+    """
     return joblib.load(chemin)
 
 
