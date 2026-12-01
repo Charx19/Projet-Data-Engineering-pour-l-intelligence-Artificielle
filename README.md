@@ -212,10 +212,12 @@ Captures des graphiques : [`Rapport/images/`](Rapport/images/) · tableaux de r�
 
 ## Exercice 5 — Machine learning
 
-À venir : script Python (projet UV, pas de notebook) d'entraînement et d'inférence pour prédire
-le prix d'une course à partir de `s3a://taxi-datalake/nyc_clean/yellow_tripdata_2026-09.parquet`.
-Objectif : RMSE < 10. Docstrings NumpyDoc, conformité flake8 et tests unitaires sur les données d'entrée.
-La section 5 du notebook de l'exercice 4 identifie les courses à filtrer avant l'entraînement.
+Le script Python sous UV estime le prix payé avec la distance parcourue
+connue. Entraîné sur le Parquet nettoyé de RustFS, il obtient une RMSE de
+**8,61 $** et une MAE de **4,23 $** sur 788 443 courses. Le bonus Streamlit
+permet d’essayer le modèle avec un formulaire de saisie.
+
+[Mini-rapport, difficultés rencontrées et commandes](docs/EXERCICE_5.md).
 
 ## Documentation
 

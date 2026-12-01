@@ -97,14 +97,16 @@ staging restant : zéro. Les requêtes OLAP ont été exécutées sur les donné
 
 ## Exercice 5 — Machine learning (prédiction du prix)
 
+[Mini-rapport et reproduction](EXERCICE_5.md).
+
 | Tâche | Qui | Statut |
 |---|---|---|
-| Récupérer le parquet depuis RustFS | | ⬜ |
-| Script Python d'entraînement + inférence (pas de notebook, projet **UV**) | | ⬜ |
-| Objectif RMSE < 10 (ou autre métrique justifiée) | | ⬜ |
-| Docstrings NumpyDoc (pyment) + flake8 (PEP 8) | | ⬜ |
-| Tests unitaires sur les données d'entrée (entraînement et inférence) | | ⬜ |
-| Option : front Streamlit | | ⬜ |
+| Récupérer le parquet depuis RustFS | Wendpêgré KABORE | ✅ Parquet nettoyé de septembre lu depuis RustFS |
+| Script Python d'entraînement + inférence (pas de notebook, projet **UV**) | Wendpêgré KABORE | ✅ Entraînement et inférence sous UV |
+| Objectif RMSE < 10 (ou autre métrique justifiée) | Wendpêgré KABORE | ✅ RMSE de 8,606555 $ sur 788 443 courses |
+| Docstrings NumpyDoc (pyment) + flake8 (PEP 8) | Wendpêgré KABORE | ✅ Docstrings NumPyDoc et contrôle flake8 |
+| Tests unitaires sur les données d'entrée (entraînement et inférence) | Wendpêgré KABORE | ✅ 11 tests unitaires réussis |
+| Option : front Streamlit | Wendpêgré KABORE | ✅ [Démonstration](EXERCICE_5.md#démonstration-streamlit) |
 
 ## Exercice 6 (optionnel) — Orchestration
 
