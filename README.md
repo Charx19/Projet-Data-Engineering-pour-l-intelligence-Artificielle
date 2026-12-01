@@ -38,7 +38,7 @@ flowchart LR
 | 2 — branche 2 | Transformations Spark et ingestion transactionnelle dans PostgreSQL | Wendpêgré KABORE | ✅ |
 | 3 | Modèle en flocon, référentiels, requêtes OLAP | Wendpêgré KABORE | ✅ |
 | 4 | Notebook Marimo d'analyse connecté au Data Warehouse | Charles Delpech | ✅ |
-| 5 | Modèle de machine learning (prédiction du prix) | — | ⬜ |
+| 5 | Prédiction du prix payé et démonstration Streamlit | Wendpêgré KABORE | ✅ |
 | 6 (option) | Orchestration (Airflow / Argo) | — | ⬜ |
 
 Suivi détaillé : [`docs/SUIVI.md`](docs/SUIVI.md).
@@ -53,7 +53,7 @@ Suivi détaillé : [`docs/SUIVI.md`](docs/SUIVI.md).
 ├── exo2_data_ingestion/        <- Exo 2 : nettoyage + ingestion RustFS / PostgreSQL (Scala / Spark)
 ├── exo3_sql_olap/              <- Exo 3 : creation.sql, insertion.sql, requêtes OLAP et contrôles
 ├── exo4_dashboard/             <- Exo 4 : projet UV + notebook Marimo
-├── exo5_ml_prediction_service/ <- Exo 5 : à venir
+├── exo5_ml_prediction_service/ <- Exo 5 : prédiction du prix sous UV + Streamlit
 ├── Rapport/                    <- captures (images/) et tableaux (Tableaux/) pour le rapport
 └── docs/                       <- suivi, guides, passations, bilans et preuves d'exécution
 ```
