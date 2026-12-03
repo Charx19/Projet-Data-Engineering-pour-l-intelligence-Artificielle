@@ -26,6 +26,7 @@ flowchart LR
 - [Exercice 3 — Data Warehouse en flocon](#exercice-3--data-warehouse-en-flocon)
 - [Exercice 4 — Visualisation](#exercice-4--visualisation-notebook-marimo)
 - [Exercice 5 — Machine learning](#exercice-5--machine-learning)
+- [Exercice 6 — Orchestration (Airflow)](#exercice-6--orchestration-airflow)
 - [Documentation](#documentation)
 - [Modalités de rendu](#modalités-de-rendu)
 
@@ -39,7 +40,7 @@ flowchart LR
 | 3 | Modèle en flocon, référentiels, requêtes OLAP | Wendpêgré KABORE | ✅ |
 | 4 | Notebook Marimo d'analyse connecté au Data Warehouse | Charles Delpech | ✅ |
 | 5 | Prédiction du prix payé et démonstration Streamlit | Wendpêgré KABORE | ✅ |
-| 6 (option) | Orchestration (Airflow / Argo) | — | ⬜ |
+| 6 (option) | Orchestration Airflow : intégration, planification et supervision | Charles Delpech, Samuel Zerrouk | ✅ |
 
 Suivi détaillé : [`docs/SUIVI.md`](docs/SUIVI.md).
 
@@ -54,6 +55,7 @@ Suivi détaillé : [`docs/SUIVI.md`](docs/SUIVI.md).
 ├── exo3_sql_olap/              <- Exo 3 : creation.sql, insertion.sql, requêtes OLAP et contrôles
 ├── exo4_dashboard/             <- Exo 4 : projet UV + notebook Marimo
 ├── exo5_ml_prediction_service/ <- Exo 5 : prédiction du prix sous UV + Streamlit
+├── exo6_orchestration/         <- Exo 6 : Airflow sous UV, DAG et lancement standalone
 ├── Rapport/                    <- captures (images/) et tableaux (Tableaux/) pour le rapport
 └── docs/                       <- suivi, guides, passations, bilans et preuves d'exécution
 ```
@@ -65,7 +67,7 @@ Suivi détaillé : [`docs/SUIVI.md`](docs/SUIVI.md).
 | Java | 17 (Spark 4.x n'est pas compatible Java 21 en exécution locale depuis sbt) |
 | sbt / Scala / Spark | 1.13.1 / 2.13.18 / 4.2.0 |
 | Docker Desktop | avec Docker Compose |
-| UV | gestionnaire de projet Python (obligatoire pour les exos 4 et 5) |
+| UV | gestionnaire de projet Python (exercices 4, 5 et 6) |
 | Python | ≥ 3.13 (installé automatiquement par UV) |
 
 ## Démarrer l'infrastructure
@@ -219,10 +221,70 @@ permet d’essayer le modèle avec un formulaire de saisie.
 
 [Mini-rapport, difficultés rencontrées et commandes](docs/EXERCICE_5.md).
 
+<!-- debut-exo6-airflow -->
+## Exercice 6 — Orchestration (Airflow)
+
+Le DAG `integration_taxis_jaunes` orchestre les programmes Scala des exercices 1 et 2,
+après vérification de RustFS et PostgreSQL. Il termine par un contrôle du chargement
+et un bilan des comptages. Charles a réalisé le projet UV et l'intégration initiale ;
+Samuel a ajouté la planification, les reprises, l'alerte, les métriques et leur documentation.
+
+Depuis la racine du dépôt, avec Docker, Java 17, sbt et UV disponibles, le bucket
+`taxi-datalake` créé et le schéma PostgreSQL initialisé :
+
+```bash
+docker compose up -d --wait rustfs postgres
+cd exo6_orchestration
+uv sync
+bash lancer_airflow.sh
+```
+
+Ouvrir [Airflow](http://localhost:8085), avec l'utilisateur `admin` et le mot de passe
+affiché au démarrage (également enregistré localement dans
+`~/airflow-taxis/simple_auth_manager_passwords.json.generated`).
+Garder le terminal Airflow ouvert et Docker actif pendant les traitements.
+Pour reproduire la validation, déclencher une exécution unique avec `mois = 2026-09`.
+
+```mermaid
+flowchart TD
+    M["Déterminer le mois"] --> P["Vérifier PostgreSQL"]
+    M --> R["Vérifier RustFS"]
+    P --> C["Collecter vers RustFS"]
+    R --> C
+    C --> N["Nettoyer et charger"]
+    N --> V["Contrôler PostgreSQL"]
+    V --> B["Bilan des comptages"]
+```
+
+| Fonction | Configuration |
+|---|---|
+| Planification | `@monthly` : le premier de chaque mois à minuit, heure de Paris |
+| Mois traité | Date planifiée, obtenue via `data_interval_end`, moins deux mois ; en manuel, paramètre `mois` |
+| Calendrier initial | `start_date = 03/12/2026` ; premier passage automatique prévu le **01/01/2027**, pour **2026-11**, avec le calendrier Airflow 3.4 par défaut |
+| Concurrence et rattrapage | Une seule exécution active (`max_active_runs=1`), `catchup=False` |
+| Reprises | Deux reprises après le premier essai, espacées de cinq minutes ; délai maximal de trente minutes par tentative |
+| Alerte | `on_failure_callback=alerter_echec` ; message `[ECHEC_INTEGRATION]` après épuisement des reprises |
+| Métriques | Mois et nombre de courses dans XCom ; tâche `bilan` vérifiant le mois et l'égalité des comptages |
+| Durées | Vues Grid, Graph et Gantt d'Airflow |
+
+Validation manuelle du 03/12/2026 : **7 tâches réussies en 5 min 8 s**,
+**3 876 044 courses** chargées et contrôlées, **écart nul**.
+Le test PostgreSQL arrêté a confirmé **trois essais**, l'échec final en
+**10 min 10 s**, le blocage des tâches suivantes et l'alerte dans le journal du troisième essai.
+PostgreSQL a ensuite été redémarré et déclaré sain par Docker.
+
+La planification est configurée ; aucun déclenchement mensuel automatique n'a encore
+été observé au 03/12/2026. La machine, Airflow et les services Docker doivent rester disponibles
+pour assurer une exécution à l'heure prévue.
+
+[Mini-rapport, commandes de reproduction et captures](docs/EXERCICE_6.md).
+<!-- fin-exo6-airflow -->
+
 ## Documentation
 
 | Document | Contenu |
 |---|---|
+| [`docs/EXERCICE_6.md`](docs/EXERCICE_6.md) | Airflow, calendrier, reprises, métriques, durées et preuves |
 | [`docs/SUIVI.md`](docs/SUIVI.md) | avancement, répartition, branches |
 | [`docs/EXERCICES_2_3.md`](docs/EXERCICES_2_3.md) | modèle, transformations, lancement, tests |
 | [`docs/PASSATION_SAMUEL.md`](docs/PASSATION_SAMUEL.md) · [`docs/PASSATION_WENDPEGRE.md`](docs/PASSATION_WENDPEGRE.md) | passations |

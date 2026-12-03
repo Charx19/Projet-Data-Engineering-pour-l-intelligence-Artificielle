@@ -5,7 +5,7 @@ Rendu = Pull Request vers `main` + rapport et code zippé sur Teams.
 
 Légende : ✅ fait · 🟡 en cours · ⬜ à faire
 
-Dernière mise à jour : 01/12/2026
+Dernière mise à jour : 03/12/2026
 
 Les exercices 1 à 5 sont réalisés. L’exercice 5 est validé sur le Parquet
 nettoyé de RustFS avec une RMSE de 8,61 $. Le rapport commun et le dépôt
@@ -19,6 +19,7 @@ final sur Teams restent à finaliser.
 | `samuel-initialisation` | Samuel | template du prof, passation | ✅ poussée |
 | `Charles` | Charles | template de Samuel fusionné | 🟡 |
 | `anselme-wendpegre-kabore` | Wendpêgré KABORE | Exercice 2 branche PostgreSQL, exercice 3, tests, documentation et preuves réelles | ✅ poussée et intégrée dans `main` par la PR nº 6 |
+| `samuel-exo6` | Samuel | Exercice 6 : planification, reprises, alerte, métriques et documentation | 🟡 validé localement ; commit, push et PR à faire |
 
 ## Publication des exercices 2–3
 
@@ -112,8 +113,25 @@ staging restant : zéro. Les requêtes OLAP ont été exécutées sur les donné
 | 1. Projet UV Airflow + script de lancement | Charles | ✅ |
 | 2. DAG de vérification de l'infrastructure (RustFS, PostgreSQL) + test d'échec | Charles | ✅ |
 | 3. DAG d'intégration : collecte → nettoyage/ingestion → contrôle, mois en paramètre | Charles | ✅ |
-| 4. Planification mensuelle, reprises automatiques, supervision des métriques | Samuel | ⬜ |
-| 5. Documentation (README, rapport, captures) | Samuel | ⬜ |
+| 4. Planification mensuelle, reprises automatiques, supervision des métriques | Samuel | ✅ |
+| 5. Documentation (README, rapport, captures) | Samuel | ✅ |
+
+<!-- debut-validation-exo6 -->
+Validation du 03/12/2026 : sept tâches réussies en **5 min 8 s** sur
+**2026-09**, **3 876 044 courses** chargées et contrôlées, **écart nul** dans XCom.
+Test PostgreSQL arrêté : **trois essais** (deux reprises de cinq minutes),
+échec final en **10 min 10 s**, tâches suivantes bloquées et alerte
+`[ECHEC_INTEGRATION]` vérifiée dans `attempt=3.log`. PostgreSQL redémarré : `Healthy`.
+
+La planification mensuelle à M−2 est configurée ; premier passage automatique prévu
+le **01/01/2027 pour 2026-11**, avec la date de départ du 03/12/2026.
+Aucun passage mensuel automatique n'a encore été observé à cette date.
+
+[Mini-rapport de l'exercice 6 et captures](EXERCICE_6.md).
+La publication de la contribution `samuel-exo6` et son intégration dans `main`
+restent à suivre dans le tableau des branches. Le rapport commun et le rendu Teams
+restent distincts de cette validation.
+<!-- fin-validation-exo6 -->
 
 ## Rendu final
 
