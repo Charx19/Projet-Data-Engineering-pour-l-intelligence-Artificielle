@@ -11,5 +11,7 @@ export AIRFLOW__CORE__DAGS_FOLDER="$(pwd)/dags"
 export AIRFLOW__CORE__LOAD_EXAMPLES=False
 # Port 8085 : le 8080 est réservé au spark-master du docker-compose
 export AIRFLOW__API__PORT=8085
+# Détecter les nouveaux DAG toutes les 30 secondes (au lieu de 5 minutes par défaut)
+export AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL=30
 
 uv run airflow standalone
