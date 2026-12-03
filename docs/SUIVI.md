@@ -105,11 +105,15 @@ staging restant : zéro. Les requêtes OLAP ont été exécutées sur les donné
 | Tests unitaires sur les données d'entrée (entraînement et inférence) | Wendpêgré KABORE | ✅ 11 tests unitaires réussis |
 | Option : front Streamlit | Wendpêgré KABORE | ✅ [Démonstration](EXERCICE_5.md#démonstration-streamlit) |
 
-## Exercice 6 (optionnel) — Orchestration
+## Exercice 6 (optionnel) — Orchestration (Airflow)
 
 | Tâche | Qui | Statut |
 |---|---|---|
-| Airflow ou Argo Workflow pour l'intégration de données | | ⬜ |
+| 1. Projet UV Airflow + script de lancement | Charles | ✅ |
+| 2. DAG de vérification de l'infrastructure (RustFS, PostgreSQL) + test d'échec | Charles | ✅ |
+| 3. DAG d'intégration : collecte → nettoyage/ingestion → contrôle, mois en paramètre | Charles | ✅ |
+| 4. Planification mensuelle, reprises automatiques, supervision des métriques | Samuel | ⬜ |
+| 5. Documentation (README, rapport, captures) | Samuel | ⬜ |
 
 ## Rendu final
 
